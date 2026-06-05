@@ -32,7 +32,7 @@ def agent_loop(message:list):
         result = []
         for block in response.content:
             if block.type == "thinking":
-                print(f"🧠Thinking:{block.thinking}")
+                print(f"🧠Thinking: {block.thinking}")
                 continue
             if block.type != "tool_use":
                 continue

@@ -32,11 +32,11 @@ def agent_loop(message:list):
         result = []
         for block in response.content:
             if block.type == "thinking":
-                print(f"🧠Thinking: {block.thinking}")
+                print(f"🧠(Thinking): {block.thinking}")
                 continue
             if block.type != "tool_use":
                 continue
-            print(f"🔨Invoking tool: {block.name}, args:{block.input}")
+            print(f"🔨(Invoking tool): {block.name}, args:{block.input}")
             output = tool_handlers()[block.name](**block.input)
             result.append({
                 'tool_use_id':block.id,

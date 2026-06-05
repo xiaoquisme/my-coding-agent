@@ -36,6 +36,7 @@ uv run python -m src.entry
 
 - Type your question and press **Enter** to send.
 - Type **q**, **exit**, or press **Ctrl+C** to quit.
+- Type `/clear context` to reset conversation history.
 
 ## Available Tools
 
@@ -49,6 +50,12 @@ uv run python -m src.entry
 
 All file operations are sandboxed to the current working directory.
 
+## Features
+
+- **Permission gate** — dangerous bash commands are blocked before execution via `src/gate/permission_check.py`
+- **Thinking display** — Claude's chain-of-thought reasoning is shown inline as `🧠(Thinking): ...`
+- **Context clearing** — type `/clear context` to reset conversation history
+
 ## Project Structure
 
 ```
@@ -60,9 +67,10 @@ my-coding-agent/
     ├── __init__.py
     ├── entry.py
     ├── config.py
-    └── tools.py
+    ├── tools.py
+    └── gate/
+        └── permission_check.py
 ```
-
 
 ## License
 

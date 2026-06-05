@@ -74,5 +74,5 @@ if __name__ == '__main__':
         if isinstance(response_content, list):
             for block in response_content:
                 if getattr(block, "type", None) == "text":
-                    print(block.text)
+                    print(f"\n{block.text}")
         print()

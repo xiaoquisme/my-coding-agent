@@ -12,6 +12,7 @@ A minimal, interactive CLI coding agent powered by Anthropic's Claude API. It ca
 ```bash
 cd my-coding-agent
 uv sync
+cp .env.example .env  # then edit .env with your API key
 ```
 
 Your `.env` file should contain:
@@ -62,6 +63,7 @@ All file operations are sandboxed to the current working directory.
 my-coding-agent/
 ├── pyproject.toml
 ├── uv.lock
+├── .env.example
 ├── .env
 └── src/
     ├── __init__.py

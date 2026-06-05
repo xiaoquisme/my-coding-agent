@@ -1,0 +1,69 @@
+# My Coding Agent
+
+A minimal, interactive CLI coding agent powered by Anthropic's Claude API. It can read, write, edit, and glob files — and run bash commands — all within your project directory.
+
+## Prerequisites
+
+- Python **3.14+**
+- An Anthropic API key (or a compatible proxy)
+
+## Setup
+
+```bash
+cd my-coding-agent
+uv sync
+```
+
+Your `.env` file should contain:
+
+```env
+ANTHROPIC_API_KEY=sk-ant-...
+ANTHROPIC_API_URL=https://api.anthropic.com
+ANTHROPIC_MODEL=claude-sonnet-4-20250514
+```
+
+| Variable | Required | Default |
+|---|---|---|
+| ANTHROPIC_API_KEY | **Yes** | – |
+| ANTHROPIC_API_URL | No | https://api.anthropic.com |
+| ANTHROPIC_MODEL | No | claude-sonnet-4-20250514 |
+
+## Usage
+
+```bash
+uv run python -m src.entry
+```
+
+- Type your question and press **Enter** to send.
+- Type **q**, **exit**, or press **Ctrl+C** to quit.
+
+## Available Tools
+
+| Tool | Description |
+|---|---|
+| bash | Execute a shell command (dangerous commands blocked) |
+| read_file | Read a file with optional start/limit |
+| write_file | Create or overwrite a file |
+| edit_file | Find-and-replace inside a file |
+| glob | Find files by pattern (supports `**`) |
+
+All file operations are sandboxed to the current working directory.
+
+## Project Structure
+
+```
+my-coding-agent/
+├── pyproject.toml
+├── uv.lock
+├── .env
+└── src/
+    ├── __init__.py
+    ├── entry.py
+    ├── config.py
+    └── tools.py
+```
+
+
+## License
+
+MIT

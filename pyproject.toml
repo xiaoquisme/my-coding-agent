@@ -3,4 +3,7 @@ name = "my-coding-agent"
 version = "0.1.0"
 description = "Add your description here"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "anthropic>=0.105.2",
+    "dotenv>=0.9.9",
+]

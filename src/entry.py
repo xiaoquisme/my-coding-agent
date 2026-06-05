@@ -1,0 +1,66 @@
+import os
+
+from anthropic.types import Message
+from anthropic import Anthropic
+from dotenv import load_dotenv
+
+from src.config import API_KEY, BASE_URL, MODEL
+from src.tools import get_tools, tool_handlers
+
+client = Anthropic(
+    api_key=API_KEY,
+    base_url=BASE_URL,
+)
+
+def get_system_prompt()->str:
+    return f"You are a coding agent at {os.getcwd()}. Use bash to solve tasks. Act, don't explain."
+
+
+
+def agent_loop(message:list):
+    while True:
+        response: Message = client.messages.create(
+            model=MODEL,
+            max_tokens=1000,
+            messages=message,
+            system=get_system_prompt(),
+            tools=get_tools(),
+        )
+        message.append({"role": "assistant", "content": response.content})
+        if response.stop_reason != "tool_use":
+            return
+        result = []
+        for block in response.content:
+            if block.type == "thinking":
+                print(f"🧠Thinking:{block.thinking}")
+                continue
+            if block.type != "tool_use":
+                continue
+            print(f"🔨Invoking tool: {block.name}, args:{block.input}")
+            output = tool_handlers()[block.name](**block.input)
+            result.append({
+                'tool_use_id':block.id,
+                'type':"tool_result",
+                'content':output
+            })
+        message.append({"role": "user", "content": result})
+
+if __name__ == '__main__':
+    print("输入问题， 回车发送。输入 q 推出。\n")
+    history = []
+    while True:
+        try:
+            query = input("\033[36ms01 >> \033[0m")
+        except (EOFError, KeyboardInterrupt):
+            break
+        if query.strip().lower() in ("q", "exit", ""):
+            break
+        history.append({"role": "user", "content": query})
+        agent_loop(history)
+        # Print the model's final text response
+        response_content = history[-1]["content"]
+        if isinstance(response_content, list):
+            for block in response_content:
+                if getattr(block, "type", None) == "text":
+                    print(block.text)
+        print()

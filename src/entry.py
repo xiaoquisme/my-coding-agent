@@ -5,6 +5,7 @@ from anthropic import Anthropic
 from dotenv import load_dotenv
 
 from src.config import API_KEY, BASE_URL, MODEL
+from src.gate.permission_check import check_permission
 from src.tools import get_tools, tool_handlers
 
 client = Anthropic(
@@ -37,6 +38,13 @@ def agent_loop(message:list):
             if block.type != "tool_use":
                 continue
             print(f"🔨(Invoking tool): {block.name}, args:{block.input}")
+            if not check_permission(block):
+                result.append({
+                    'tool_use_id':block.id,
+                    'type':"tool_result",
+                    'content': "Permission denied"
+                })
+                continue
             output = tool_handlers()[block.name](**block.input)
             result.append({
                 'tool_use_id':block.id,
@@ -55,6 +63,10 @@ if __name__ == '__main__':
             break
         if query.strip().lower() in ("q", "exit", ""):
             break
+        if query.strip() == "/clear context":
+            history = []
+            print("Context cleared.")
+            continue
         history.append({"role": "user", "content": query})
         agent_loop(history)
         # Print the model's final text response

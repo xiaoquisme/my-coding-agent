@@ -53,9 +53,21 @@ All file operations are sandboxed to the current working directory.
 
 ## Features
 
-- **Permission gate** — dangerous bash commands are blocked before execution via `src/gate/permission_check.py`
+- **Hook system** — extensible lifecycle hooks (`UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `Stop`) in `src/hooks/hooks.py`
+- **Permission gate** — dangerous bash commands and out-of-workspace writes are blocked via `src/gate/permission_check.py`
 - **Thinking display** — Claude's chain-of-thought reasoning is shown inline as `🧠(Thinking): ...`
 - **Context clearing** — type `/clear context` to reset conversation history
+
+### Built-in Hooks
+
+| Hook Point | Behavior |
+|---|---|
+| `UserPromptSubmit` | Logs the working directory for context |
+| `PreToolUse` | Logs each tool invocation with arguments |
+| `PostToolUse` | Warns if a tool output exceeds 100,000 characters |
+| `Stop` | Prints a summary of total tool calls for the session |
+
+To add custom hooks, use `register_hook(hook_name, callback)` in `hooks/hooks.py`.
 
 ## Project Structure
 
@@ -70,6 +82,8 @@ my-coding-agent/
     ├── entry.py
     ├── config.py
     ├── tools.py
+    ├── hooks/
+    │   └── hooks.py
     └── gate/
         └── permission_check.py
 ```

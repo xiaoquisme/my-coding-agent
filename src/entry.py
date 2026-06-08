@@ -62,19 +62,24 @@ def agent_loop(message:list):
             })
         message.append({"role": "user", "content": result})
 
+def read_multiline_input(input_func=input):
+    """Read multiple lines from input, ending with a blank line (empty Enter)."""
+    lines = []
+    while True:
+        line = input_func()
+        if line == "":
+            break
+        lines.append(line)
+    return "\n".join(lines)
+
+
 if __name__ == '__main__':
     print("输入问题，空行发送。输入 q 推出。\n")
     history = []
     while True:
         try:
             print("\033[36mmy-cc >> \033[0m", end="")
-            lines = []
-            while True:
-                line = input()
-                if line == "":
-                    break
-                lines.append(line)
-            query = "\n".join(lines)
+            query = read_multiline_input()
         except (EOFError, KeyboardInterrupt):
             break
         if query.strip().lower() in ("q", "exit"):

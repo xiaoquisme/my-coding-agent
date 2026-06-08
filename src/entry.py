@@ -63,7 +63,7 @@ def agent_loop(message:list):
         message.append({"role": "user", "content": result})
 
 if __name__ == '__main__':
-    print("输入问题， 回车发送。输入 q 推出。\n")
+    print("输入问题，空行发送。输入 q 推出。\n")
     history = []
     while True:
         try:

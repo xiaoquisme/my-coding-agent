@@ -36,10 +36,10 @@ def context_inject_hook(query):
     print(f"\033[90m[HOOK] UserPromptSubmit: working in {WORK_DIR} {query}\033[0m")
 
 
-def summary_hook(messages: list):
+def summary_hook(history: list):
     tool_count = 0
 
-    for message in messages:
+    for message in history:
         if not isinstance(message, dict):
             continue
 

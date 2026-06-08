@@ -1,9 +1,9 @@
 import os
 
-from anthropic.types import Message
 from anthropic import Anthropic
-from dotenv import load_dotenv
+from anthropic.types import Message
 
+from config import WORK_DIR
 from hooks.hooks import trigger_hook
 from src.config import API_KEY, BASE_URL, MODEL
 from src.gate.permission_check import check_permission
@@ -14,9 +14,13 @@ client = Anthropic(
     base_url=BASE_URL,
 )
 
-def get_system_prompt()->str:
+def get_default_system_prompt()->str:
     return f"You are a coding agent at {os.getcwd()}. Use bash to solve tasks. Act, don't explain."
 
+def get_system_prompt()->str:
+    if (WORK_DIR/"AGENT.md").exists():
+        return (WORK_DIR/"AGENT.md").read_text()
+    return get_default_system_prompt()
 
 
 def agent_loop(message:list):
@@ -30,7 +34,7 @@ def agent_loop(message:list):
         )
         message.append({"role": "assistant", "content": response.content})
         if response.stop_reason != "tool_use":
-            force = trigger_hook("Stop", response)
+            force = trigger_hook("Stop", message)
             if force:
                 message.append({"role": "user", "content": "stop"})
             return

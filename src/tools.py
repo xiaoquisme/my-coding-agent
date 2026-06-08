@@ -1,7 +1,7 @@
 import string
 import subprocess
 
-from src.config import WOEK_DIR
+from src.config import WORK_DIR
 
 
 def run_bash(command: str):
@@ -21,8 +21,8 @@ def run_bash(command: str):
 
 
 def safe_path(path: str):
-    path = (WOEK_DIR / path).resolve()
-    if not path.is_relative_to(WOEK_DIR):
+    path = (WORK_DIR / path).resolve()
+    if not path.is_relative_to(WORK_DIR):
         raise ValueError("Path is outside of working directory")
     return path
 
@@ -65,8 +65,8 @@ def run_glob(pattern: str):
     import glob as g
     try:
         results = []
-        for match in g.glob(pattern, root_dir=WOEK_DIR, recursive=True):
-            if (WOEK_DIR / match).resolve().is_relative_to(WOEK_DIR):
+        for match in g.glob(pattern, root_dir=WORK_DIR, recursive=True):
+            if (WORK_DIR / match).resolve().is_relative_to(WORK_DIR):
                 results.append(match)
         return "\n".join(results) if results else "(no matches)"
     except Exception as e:

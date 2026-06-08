@@ -1,4 +1,4 @@
-from src.config import WOEK_DIR
+from src.config import WORK_DIR
 
 DENY_LIST = [
     "rm -rf /",
@@ -21,7 +21,7 @@ def check_deny_list(command: str) -> str | None:
 PERMISSION_RULES = [
     {
         "tools": ["write_file", "edit_file"],
-        "check": lambda args: not (WOEK_DIR / args.get("path")).resolve().is_relative_to(WOEK_DIR),
+        "check": lambda args: not (WORK_DIR / args.get("path")).resolve().is_relative_to(WORK_DIR),
         "message": "Writing outside workspace"
     },
     {

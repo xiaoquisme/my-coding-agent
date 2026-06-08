@@ -4,6 +4,7 @@ from anthropic.types import Message
 from anthropic import Anthropic
 from dotenv import load_dotenv
 
+from hooks.hooks import trigger_hook
 from src.config import API_KEY, BASE_URL, MODEL
 from src.gate.permission_check import check_permission
 from src.tools import get_tools, tool_handlers
@@ -29,6 +30,9 @@ def agent_loop(message:list):
         )
         message.append({"role": "assistant", "content": response.content})
         if response.stop_reason != "tool_use":
+            force = trigger_hook("Stop", response)
+            if force:
+                message.append({"role": "user", "content": "stop"})
             return
         result = []
         for block in response.content:
@@ -36,6 +40,10 @@ def agent_loop(message:list):
                 print(f"🧠(Thinking): {block.thinking}")
                 continue
             if block.type != "tool_use":
+                continue
+            blocked = trigger_hook("PreToolUse", block)
+            if blocked:
+                result.append({"type": "tool_result", "content": blocked, "tool_use_id": block.id})
                 continue
             print(f"🔨(Invoking tool): {block.name}, args:{block.input}")
             if not check_permission(block):
@@ -46,6 +54,7 @@ def agent_loop(message:list):
                 })
                 continue
             output = tool_handlers()[block.name](**block.input)
+            trigger_hook("PostToolUse", block, output)
             result.append({
                 'tool_use_id':block.id,
                 'type':"tool_result",
@@ -58,7 +67,7 @@ if __name__ == '__main__':
     history = []
     while True:
         try:
-            query = input("\033[36ms01 >> \033[0m")
+            query = input("\033[36mmy-cc >> \033[0m")
         except (EOFError, KeyboardInterrupt):
             break
         if query.strip().lower() in ("q", "exit", ""):
@@ -67,6 +76,7 @@ if __name__ == '__main__':
             history = []
             print("Context cleared.")
             continue
+        trigger_hook("UserPromptSubmit", query)
         history.append({"role": "user", "content": query})
         agent_loop(history)
         # Print the model's final text response

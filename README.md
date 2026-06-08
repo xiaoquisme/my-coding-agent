@@ -35,7 +35,7 @@ ANTHROPIC_MODEL=claude-sonnet-4-20250514
 uv run python -m src.entry
 ```
 
-- Type your question and press **Enter** to send.
+- Type your question across multiple lines, press **Enter twice** (empty line) to send.
 - Type **q**, **exit**, or press **Ctrl+C** to quit.
 - Type `/clear context` to reset conversation history.
 
